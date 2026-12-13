@@ -1,22 +1,35 @@
 
 App(
     appid="aes",
-    name="AES",
+    name="AES / SOV",
     apptype=FlipperAppType.EXTERNAL,
-    entry_point="aes_app",
-    stack_size=2 * 1024,
 
-    fap_version=1,
+    entry_point="aes_app",
+    stack_size=4 * 1024,
+
+    fap_version="0.1",
+    fap_description="Encrypted vault and secure storage",
+    fap_author="AES / SOV",
+    fap_weburl="",
     fap_category="Tools",
 
     requires=[
         "gui",
         "storage",
+        "dialogs",
+        "notification",
+        "input",
+        "power",
+        "bt",
+        "cli",
+        "desktop",
+        "dolphin",
+        "loader",
+        "rpc",
     ],
 
     sources=[
-        "*.c",
+        "Aes.c",
         "core/*.c",
-        "scenes/*.c",
     ],
 )
