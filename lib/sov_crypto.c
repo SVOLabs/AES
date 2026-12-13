@@ -32,15 +32,16 @@ static bool aead_seal(
     size_t len,
     uint8_t* tag) {
 
-    if(!furi_hal_crypto_load_key(key, iv)) return false;
-
-    bool ok =
-        furi_hal_crypto_gcm_encrypt_and_tag(
-            iv, aad, aad_len, in, out, len, tag) ==
-        FuriHalCryptoGcmStateOk;
-
-    furi_hal_crypto_unload_key();
-    return ok;
+    return furi_hal_crypto_gcm_encrypt_and_tag(
+        key,
+        iv,
+        aad,
+        aad_len,
+        in,
+        out,
+        len,
+        tag
+    ) == FuriHalCryptoGCMStateOk;
 }
 
 /* [HAL] 2/3: AES-256-GCM open; MUST fail on bad tag. */
