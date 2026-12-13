@@ -252,17 +252,45 @@ bool aes_store_get(const uint8_t key[SOV_KEY_LEN], const char* id, SovObject* ob
 bool aes_store_remove(AesStore* s, const uint8_t key[SOV_KEY_LEN], const char* id) {
     AesEntry* e = aes_store_find(s, id);
     if(!e) return false;
+
     size_t idx = e - s->entries;
     memmove(e, e + 1, (s->count - idx - 1) * sizeof(AesEntry));
     s->count--;
+
     bool ok = aes_index_save(s, key);
+
     char path[96];
     make_path(path, sizeof(path), id);
+
     Storage* st = furi_record_open(RECORD_STORAGE);
-    /* TODO optional best-effort secure delete: overwrite with random bytes first.
-       Flash wear-leveling means this is NOT a guarantee. */
+
+    /* Best-effort secure delete */
+    File* f = storage_file_alloc(st);
+
+    if(storage_file_open(f, path, FSAM_WRITE, FSOM_OPEN_EXISTING)) {
+        uint64_t left = storage_file_size(f);
+        uint8_t buf[256];
+
+        while(left) {
+            size_t n = left > sizeof(buf) ? sizeof(buf) : (size_t)left;
+
+            furi_hal_random_fill_buf(buf, n);
+
+            if(storage_file_write(f, buf, n) != n) break;
+
+            left -= n;
+        }
+
+        storage_file_sync(f);
+    }
+
+    storage_file_close(f);
+    storage_file_free(f);
+
     storage_common_remove(st, path);
+
     furi_record_close(RECORD_STORAGE);
+
     return ok;
 }
 
