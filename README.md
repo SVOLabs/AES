@@ -10,8 +10,6 @@ On a PC if someone tries to read an **`.soc`** file itll say **SOV1** and random
 > [!CAUTION]
 > Encryption has **NOT** been tested by our QA Tester. Please use with caution. DATA corrupted or permanently encrypted is not on us. You have been warned by ***SVOLabs***
 
--
-
 # How It Works
 
 **First run**: choose a PIN. A random 256-bit session key is generated and stored wrapped (PIN -> PBKDF2 -> Flipper device-unique enclave key -> AES-GCM) in aes.key.
