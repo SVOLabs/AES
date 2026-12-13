@@ -1,28 +1,36 @@
 
-name: AES
+name: Build AES SOV
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get source code
-        uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
 
       - name: Build Flipper app
         uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        id: build
         with:
           task: build
           app-dir: .
 
-      - name: Save FAP file
+      - name: Upload FAP
         uses: actions/upload-artifact@v4
         with:
           name: AES-SOV-FAP
-          path: dist/*.fap
+          path: ${{ steps.build.outputs.fap-artifacts }}
           if-no-files-found: error
