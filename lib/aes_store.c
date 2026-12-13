@@ -136,58 +136,95 @@ bool aes_index_save(AesStore* s, const uint8_t key[SOV_KEY_LEN]) {
     return ok;
 }
 
+
 bool aes_index_load(AesStore* s, const uint8_t key[SOV_KEY_LEN]) {
     aes_store_clear(s);
+
     s->entries = calloc(AES_MAX_ENTRIES, sizeof(AesEntry));
     if(!s->entries) return false;
 
     uint8_t* blob = NULL;
     size_t n = 0;
-    if(!read_all(IDX_PATH, &blob, &n)) return true;   // no index yet == empty, fine
+
+    // Check whether the index file actually exists.
+    Storage* st = furi_record_open(RECORD_STORAGE);
+    bool exists = storage_file_exists(st, IDX_PATH);
+    furi_record_close(RECORD_STORAGE);
+
+    // No index file means this is a genuinely new vault.
+    if(!exists) {
+        s->count = 0;
+        return true;
+    }
+
+    // Index exists but cannot be read: fail closed.
+    if(!read_all(IDX_PATH, &blob, &n)) {
+        return false;
+    }
 
     SovObject o;
     bool ok = sov_open(key, blob, n, &o);
     free(blob);
-    if(!ok) return false;                              // tampered or wrong key
+
+    if(!ok) return false; // Tampered or wrong key.
 
     char* txt = realloc(o.data, o.data_len + 1);
-    if(!txt) { sov_object_wipe_free(&o); return false; }
+    if(!txt) {
+        sov_object_wipe_free(&o);
+        return false;
+    }
+
     txt[o.data_len] = 0;
     o.data = (uint8_t*)txt;
 
     char* line = txt;
+
     while(line && *line && s->count < AES_MAX_ENTRIES) {
         char* nl = strchr(line, '\n');
         if(nl) *nl = 0;
+
         char* f[5];
         char* p = line;
         int i = 0;
+
         for(; i < 4; i++) {
             f[i] = p;
+
             char* bar = strchr(p, '|');
             if(!bar) break;
+
             *bar = 0;
             p = bar + 1;
         }
+
         if(i == 4) {
             f[4] = p;
+
             AesEntry* e = &s->entries[s->count];
-            if(strlen(f[0]) == AES_ID_LEN && strlen(f[2]) < sizeof(e->ext) &&
+
+            if(strlen(f[0]) == AES_ID_LEN &&
+               strlen(f[2]) < sizeof(e->ext) &&
                strlen(f[4]) < sizeof(e->name)) {
+
                 strcpy(e->id, f[0]);
                 e->kind = (SovKind)atoi(f[1]);
                 strcpy(e->ext, f[2]);
                 e->ts = (uint32_t)strtoul(f[3], NULL, 10);
                 strcpy(e->name, f[4]);
+
                 s->count++;
             }
         }
+
         line = nl ? nl + 1 : NULL;
     }
+
     o.data = (uint8_t*)txt;
     sov_object_wipe_free(&o);
+
     return true;
 }
+
 
 /* ---- objects ---- */
 
