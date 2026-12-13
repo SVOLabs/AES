@@ -55,15 +55,16 @@ static bool aead_open(
     size_t len,
     const uint8_t* tag) {
 
-    if(!furi_hal_crypto_load_key(key, iv)) return false;
-
-    bool ok =
-        furi_hal_crypto_gcm_decrypt_and_verify(
-            iv, aad, aad_len, in, out, len, tag) ==
-        FuriHalCryptoGcmStateOk;
-
-    furi_hal_crypto_unload_key();
-    return ok;
+    return furi_hal_crypto_gcm_decrypt_and_verify(
+        key,
+        iv,
+        aad,
+        aad_len,
+        in,
+        out,
+        len,
+        tag
+    ) == FuriHalCryptoGCMStateOk;
 }
 
 static void put32(uint8_t* p, uint32_t v) {
@@ -333,7 +334,7 @@ static bool derive_wrap_key(
 
 cleanup:
     if(enclave_loaded) {
-        furi_hal_crypto_enclave_unload_key();
+        furi_hal_crypto_enclave_unload_key(ENCLAVE_SLOT);
     }
 
     sov_secure_zero(stretched, sizeof(stretched));
