@@ -25,6 +25,3 @@ ufbt launch     # builds + runs on a connected Flipper
 ```
 Crypto calls marked `[HAL]` in `lib/sov_crypto.c` may need small edits for your firmware
 (official / Momentum / Unleashed).
-
-## Not done yet
-Card emulation hook, live card capture, host-side tests, PIN masking, shutdown-time zeroize.
