@@ -1,18 +1,19 @@
 
-/*
- * UNTESTED SCAFFOLD.
- * Verify all furi_hal_crypto_* names and signatures against your SDK.
- */
 #include "sov_format.h"
+
 #include <stdlib.h>
 #include <string.h>
+
 #include <furi.h>
 #include <furi_hal_crypto.h>
 #include <furi_hal_random.h>
-#include <mbedtls/pkcs5.h>
+
 #include <mbedtls/md.h>
 
 #define PBKDF2_ITERS 20000
+#define PBKDF2_SALT_LEN 16
+#define PBKDF2_HASH_LEN 32
+
 #define ENCLAVE_SLOT FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT
 
 void sov_secure_zero(void* p, size_t n) {
@@ -21,7 +22,7 @@ void sov_secure_zero(void* p, size_t n) {
     __asm volatile("" ::: "memory");
 }
 
-/* [HAL] 1/3: AES-256-GCM seal with a RAM key. */
+/* AES-256-GCM encryption */
 static bool aead_seal(
     const uint8_t* key,
     const uint8_t* iv,
@@ -33,18 +34,11 @@ static bool aead_seal(
     uint8_t* tag) {
 
     return furi_hal_crypto_gcm_encrypt_and_tag(
-        key,
-        iv,
-        aad,
-        aad_len,
-        in,
-        out,
-        len,
-        tag
+        key, iv, aad, aad_len, in, out, len, tag
     ) == FuriHalCryptoGCMStateOk;
 }
 
-/* [HAL] 2/3: AES-256-GCM open; MUST fail on bad tag. */
+/* AES-256-GCM decryption with authentication verification */
 static bool aead_open(
     const uint8_t* key,
     const uint8_t* iv,
@@ -56,38 +50,119 @@ static bool aead_open(
     const uint8_t* tag) {
 
     return furi_hal_crypto_gcm_decrypt_and_verify(
-        key,
-        iv,
-        aad,
-        aad_len,
-        in,
-        out,
-        len,
-        tag
+        key, iv, aad, aad_len, in, out, len, tag
     ) == FuriHalCryptoGCMStateOk;
 }
 
 static void put32(uint8_t* p, uint32_t v) {
-    p[0] = v;
-    p[1] = v >> 8;
-    p[2] = v >> 16;
-    p[3] = v >> 24;
+    p[0] = (uint8_t)v;
+    p[1] = (uint8_t)(v >> 8);
+    p[2] = (uint8_t)(v >> 16);
+    p[3] = (uint8_t)(v >> 24);
 }
 
 static uint32_t get32(const uint8_t* p) {
-    return p[0] |
-           (p[1] << 8) |
-           (p[2] << 16) |
+    return (uint32_t)p[0] |
+           ((uint32_t)p[1] << 8) |
+           ((uint32_t)p[2] << 16) |
            ((uint32_t)p[3] << 24);
 }
 
+/*
+ * PBKDF2-HMAC-SHA256.
+ *
+ * This implementation produces one 32-byte PBKDF2 block.
+ * It uses Mbed TLS HMAC rather than the unavailable pkcs5.h API.
+ */
+static bool pbkdf2_sha256(
+    const uint8_t* password,
+    size_t password_len,
+    const uint8_t* salt,
+    size_t salt_len,
+    uint32_t iterations,
+    uint8_t output[PBKDF2_HASH_LEN]) {
+
+    if(!password || !salt || !output ||
+       password_len == 0 || iterations == 0 ||
+       salt_len != PBKDF2_SALT_LEN) {
+        return false;
+    }
+
+    const mbedtls_md_info_t* md =
+        mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+
+    if(!md) return false;
+
+    uint8_t salt_block[PBKDF2_SALT_LEN + 4];
+    uint8_t u[PBKDF2_HASH_LEN] = {0};
+    uint8_t next[PBKDF2_HASH_LEN] = {0};
+    uint8_t t[PBKDF2_HASH_LEN] = {0};
+
+    bool ok = false;
+
+    memcpy(salt_block, salt, salt_len);
+
+    /* PBKDF2 block index 1, encoded big-endian. */
+    salt_block[16] = 0;
+    salt_block[17] = 0;
+    salt_block[18] = 0;
+    salt_block[19] = 1;
+
+    /* U1 = HMAC(password, salt || INT_32_BE(1)) */
+    if(mbedtls_md_hmac(
+           md,
+           password,
+           password_len,
+           salt_block,
+           sizeof(salt_block),
+           u) != 0) {
+        goto cleanup;
+    }
+
+    memcpy(t, u, sizeof(t));
+
+    /* T = U1 XOR U2 XOR ... XOR Uiterations */
+    for(uint32_t i = 1; i < iterations; i++) {
+        if(mbedtls_md_hmac(
+               md,
+               password,
+               password_len,
+               u,
+               sizeof(u),
+               next) != 0) {
+            goto cleanup;
+        }
+
+        memcpy(u, next, sizeof(u));
+
+        for(size_t j = 0; j < sizeof(t); j++) {
+            t[j] ^= u[j];
+        }
+    }
+
+    memcpy(output, t, sizeof(t));
+    ok = true;
+
+cleanup:
+    sov_secure_zero(salt_block, sizeof(salt_block));
+    sov_secure_zero(u, sizeof(u));
+    sov_secure_zero(next, sizeof(next));
+    sov_secure_zero(t, sizeof(t));
+
+    if(!ok) sov_secure_zero(output, PBKDF2_HASH_LEN);
+
+    return ok;
+}
+
+/* Seal a SOV object */
 bool sov_seal(
     const uint8_t key[SOV_KEY_LEN],
     const SovObject* o,
     uint8_t** out,
     size_t* out_len) {
 
-    if(!key || !o || !out || !out_len || !o->name || !o->ext ||
+    if(!key || !o || !out || !out_len ||
+       !o->name || !o->ext ||
        (!o->data && o->data_len != 0)) {
         return false;
     }
@@ -103,7 +178,11 @@ bool sov_seal(
         return false;
     }
 
-    if(nl > SIZE_MAX - el - o->data_len - 7) return false;
+    if(el > SIZE_MAX - 7 ||
+       nl > SIZE_MAX - el - 7 ||
+       o->data_len > SIZE_MAX - nl - el - 7) {
+        return false;
+    }
 
     size_t pt_len = 2 + nl + 1 + el + 4 + o->data_len;
 
@@ -130,29 +209,34 @@ bool sov_seal(
 
     *p++ = (uint8_t)nl;
     *p++ = (uint8_t)(nl >> 8);
+
     memcpy(p, o->name, nl);
     p += nl;
 
     *p++ = (uint8_t)el;
+
     memcpy(p, o->ext, el);
     p += el;
 
     put32(p, (uint32_t)o->data_len);
     p += 4;
 
-    if(o->data_len) memcpy(p, o->data, o->data_len);
+    if(o->data_len) {
+        memcpy(p, o->data, o->data_len);
+    }
 
     memcpy(buf, SOV_MAGIC, 4);
+
     buf[4] = SOV_VERSION;
-    buf[5] = o->kind;
+    buf[5] = (uint8_t)o->kind;
+
     buf[6] = 0;
     buf[7] = 0;
-    buf[20] = 0;
-    buf[21] = 0;
-    buf[22] = 0;
-    buf[23] = 0;
+
+    memset(buf + 20, 0, 4);
 
     furi_hal_random_fill_buf(buf + 8, SOV_IV_LEN);
+
     put32(buf + 24, (uint32_t)padded);
 
     bool ok = aead_seal(
@@ -176,9 +260,11 @@ bool sov_seal(
 
     *out = buf;
     *out_len = SOV_HDR_LEN + padded + SOV_TAG_LEN;
+
     return true;
 }
 
+/* Open and authenticate a SOV object */
 bool sov_open(
     const uint8_t key[SOV_KEY_LEN],
     const uint8_t* in,
@@ -201,6 +287,7 @@ bool sov_open(
     }
 
     uint8_t* pt = malloc(ct);
+
     if(!pt) return false;
 
     if(!aead_open(
@@ -222,14 +309,15 @@ bool sov_open(
     const uint8_t* end = pt + ct;
 
     memset(o, 0, sizeof(*o));
-    o->kind = in[5];
+    o->kind = (SovKind)in[5];
 
     bool ok = false;
 
     do {
         if((size_t)(end - p) < 2) break;
 
-        size_t nl = p[0] | ((size_t)p[1] << 8);
+        size_t nl = (size_t)p[0] |
+                    ((size_t)p[1] << 8);
         p += 2;
 
         if(nl >= sizeof(o->name) ||
@@ -256,6 +344,7 @@ bool sov_open(
         if((size_t)(end - p) < dl) break;
 
         o->data = malloc(dl ? dl : 1);
+
         if(!o->data) break;
 
         if(dl) memcpy(o->data, p, dl);
@@ -287,8 +376,9 @@ void sov_object_wipe_free(SovObject* o) {
 }
 
 /*
- * PIN -> wrap key:
- * PBKDF2-HMAC-SHA256 followed by device-unique enclave encryption.
+ * PIN -> PBKDF2-HMAC-SHA256 -> device enclave key.
+ *
+ * The 16-byte salt and 16-byte IV are stored in vault.key.enc.
  */
 static bool derive_wrap_key(
     const char* pin,
@@ -296,27 +386,26 @@ static bool derive_wrap_key(
     uint8_t out[SOV_KEY_LEN]) {
 
     uint8_t stretched[SOV_KEY_LEN] = {0};
+
     bool ok = false;
     bool enclave_loaded = false;
 
     if(!pin || !salt || !out) goto cleanup;
 
-    if(mbedtls_pkcs5_pbkdf2_hmac_ext(
-           MBEDTLS_MD_SHA256,
+    size_t pin_len = strlen(pin);
+
+    if(pin_len == 0 || pin_len > 32) goto cleanup;
+
+    if(!pbkdf2_sha256(
            (const uint8_t*)pin,
-           strlen(pin),
+           pin_len,
            salt,
-           16,
+           PBKDF2_SALT_LEN,
            PBKDF2_ITERS,
-           SOV_KEY_LEN,
-           stretched) != 0) {
+           stretched)) {
         goto cleanup;
     }
 
-    /*
-     * [HAL] Verify this function exists and is appropriate
-     * for the unique-key slot in your installed SDK.
-     */
     if(!furi_hal_crypto_enclave_ensure_key(ENCLAVE_SLOT)) {
         goto cleanup;
     }
@@ -347,7 +436,8 @@ cleanup:
 }
 
 /*
- * vault.key.enc = salt(16) | iv(16) | wrapped_key(32) | tag(16)
+ * vault.key.enc:
+ * salt(16) | iv(16) | wrapped_key(32) | tag(16)
  */
 bool sov_wrap_session_key(
     const char* pin,
@@ -361,6 +451,7 @@ bool sov_wrap_session_key(
 
     uint8_t wk[SOV_KEY_LEN] = {0};
 
+    /* Generate the salt and IV. */
     furi_hal_random_fill_buf(out, 32);
 
     if(!derive_wrap_key(pin, out, wk)) {
@@ -387,9 +478,11 @@ bool sov_wrap_session_key(
     }
 
     *out_len = 80;
+
     return true;
 }
 
+/* Unwrap the session key after verifying the GCM authentication tag. */
 bool sov_unwrap_session_key(
     const char* pin,
     const uint8_t* in,
