@@ -11,7 +11,7 @@
  *  4       1     version (1)
  *  5       1     kind: 1=nfc 2=rfid 3=ir 4=picopass
  *  6       2     reserved (0)
- *  8       16    iv (random, fresh per file)
+ *  8       12    iv (random, fresh per file)
  *  24      4     ct_len
  *  28      ct_len  ciphertext  (AES-256-GCM)
  *  28+ct_len 16  GCM tag (covers header as AAD + ciphertext)
