@@ -161,11 +161,10 @@ bool sov_seal(
     uint8_t** out,
     size_t* out_len) {
 
-    if(!key || !o || !out || !out_len ||
-       !o->name || !o->ext ||
-       (!o->data && o->data_len != 0)) {
-        return false;
-    }
+if(!key || !o || !out || !out_len ||
+   (!o->data && o->data_len != 0)) {
+    return false;
+}
 
     *out = NULL;
     *out_len = 0;
