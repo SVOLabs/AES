@@ -146,6 +146,10 @@ bool sov_seal(
     buf[5] = o->kind;
     buf[6] = 0;
     buf[7] = 0;
+    buf[20] = 0;
+    buf[21] = 0;
+    buf[22] = 0;
+    buf[23] = 0;
 
     furi_hal_random_fill_buf(buf + 8, SOV_IV_LEN);
     put32(buf + 24, (uint32_t)padded);
