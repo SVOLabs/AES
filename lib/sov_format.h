@@ -30,7 +30,7 @@
 #define SOV_HDR_LEN 28
 #define SOV_TAG_LEN 16
 #define SOV_KEY_LEN 32
-#define SOV_IV_LEN  16
+#define SOV_IV_LEN  12
 #define SOV_PAD     256
 
 typedef enum {
