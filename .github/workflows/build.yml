@@ -1,0 +1,28 @@
+
+name: AES
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Build Flipper app
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          task: build
+          app-dir: .
+
+      - name: Save FAP file
+        uses: actions/upload-artifact@v4
+        with:
+          name: AES-SOV-FAP
+          path: dist/*.fap
+          if-no-files-found: error
