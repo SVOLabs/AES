@@ -13,7 +13,7 @@
 #include <mbedtls/md.h>
 
 #define PBKDF2_ITERS 20000      // tune so unlock takes ~1-3 s on device
-#define ENCLAVE_SLOT 2          // [HAL] device-unique key slot (see note in wrap fn)
+#define ENCLAVE_SLOT FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT
 
 void sov_secure_zero(void* p, size_t n) {
     volatile uint8_t* v = (volatile uint8_t*)p;
