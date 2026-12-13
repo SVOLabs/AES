@@ -1,0 +1,14 @@
+App(
+    appid="sov",
+    name="AES",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="sov_app",
+    sources=["*.c", "lib/*.c", "scenes/*.c"],
+    stack_size=6 * 1024,
+    requires=["gui", "storage", "dialogs", "input"],
+    fap_icon="icons/sov_10px.png",
+    fap_category="Tools",
+    fap_author="you",
+    fap_version="0.1",
+    fap_description="Encrypts .nfc/.rfid/.ir/.picopass files into .sov containers (AES-256-GCM)",
+)
