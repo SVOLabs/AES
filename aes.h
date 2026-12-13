@@ -1,4 +1,6 @@
+
 #pragma once
+
 #include <furi.h>
 #include <gui/gui.h>
 #include <gui/view_dispatcher.h>
@@ -8,41 +10,55 @@
 #include <gui/modules/popup.h>
 #include <gui/modules/dialog_ex.h>
 #include <dialogs/dialogs.h>
-#include "lib/aes_session.h"
-#include "lib/aes_store.h"
+
+#include "core/aes_session.h"
+#include "core/aes_store.h"
 #include "scenes/aes_scene.h"
 
-typedef enum { AesViewSubmenu, AesViewTextInput, AesViewPopup, AesViewDialog } AesView;
+typedef enum {
+    AesViewSubmenu,
+    AesViewTextInput,
+    AesViewPopup,
+    AesViewDialog
+} AesView;
 
 typedef enum {
-    AesEventLock = 100,   // idle timer fired
+    AesEventLock = 100,
     AesEventPinDone,
     AesEventNameDone,
     AesEventNo,
     AesEventYes,
     AesEventImportPick,
-    AesEventMenuBase = 200, // submenu indexes are added to this
+    AesEventMenuBase = 200,
 } AesEvent;
 
-typedef enum { AesPendingNone, AesPendingDelete, AesPendingExport, AesPendingDeleteOriginal } AesPending;
+typedef enum {
+    AesPendingNone,
+    AesPendingDelete,
+    AesPendingExport,
+    AesPendingDeleteOriginal
+} AesPending;
 
 typedef struct {
     Gui* gui;
     ViewDispatcher* vd;
     SceneManager* sm;
+
     Submenu* submenu;
     TextInput* text;
     Popup* popup;
     DialogEx* dialog;
+
     FuriPubSub* input_events;
     FuriPubSubSubscription* input_sub;
 
     AesSession session;
     AesStore store;
 
-    char pin[17];
+    char pin[33];
     char name[33];
     char sel_id[AES_ID_LEN + 1];
+
     AesPending pending;
     FuriString* import_path;
 } AesApp;
