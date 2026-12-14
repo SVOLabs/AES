@@ -1,5 +1,5 @@
 
-name: Build AES SOV
+name: Build
 
 on:
   push:
