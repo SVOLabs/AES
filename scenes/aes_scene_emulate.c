@@ -16,6 +16,9 @@
 #include <lfrfid/lfrfid_worker.h>                 // [VERIFY] include path
 #include <lfrfid/protocols/lfrfid_protocols.h>    // [VERIFY] include path
 #include <loader/loader.h>
+#include <flipper_format/flipper_format.h>
+#include <flipper_format/flipper_format_i.h>
+#include <toolbox/stream/stream.h>
 
 typedef struct {
     SovObject obj;
