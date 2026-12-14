@@ -5,8 +5,28 @@ void aes_lock_all(AesApp* app) {
     aes_session_lock(&app->session);          // zeroizes key, stops timer
     aes_store_clear(&app->store);             // drops decrypted index
     sov_secure_zero(app->pin, sizeof(app->pin));
+    sov_secure_zero(app->pin2, sizeof(app->pin2));
+    sov_secure_zero(app->name, sizeof(app->name));
+    sov_secure_zero(app->sel_id, sizeof(app->sel_id));
+    furi_string_reset(app->import_path);
     app->pending = AesPendingNone;
     scene_manager_search_and_switch_to_another_scene(app->sm, AesSceneMenu);
+}
+
+static void popup_done_cb(void* ctx) {
+    AesApp* app = ctx;
+    view_dispatcher_send_custom_event(app->vd, AesEventPopupDone);
+}
+
+void aes_show_message(AesApp* app, const char* header, const char* text) {
+    popup_reset(app->popup);
+    popup_set_header(app->popup, header, 64, text ? 14 : 28, AlignCenter, AlignCenter);
+    if(text) popup_set_text(app->popup, text, 64, 38, AlignCenter, AlignCenter);
+    popup_set_callback(app->popup, popup_done_cb);
+    popup_set_context(app->popup, app);
+    popup_set_timeout(app->popup, 2000);
+    popup_enable_timeout(app->popup);
+    view_dispatcher_switch_to_view(app->vd, AesViewPopup);
 }
 
 static void idle_cb(void* ctx) {
@@ -67,6 +87,8 @@ int32_t sov_app(void* p) {
     aes_session_lock(&app->session);
     aes_store_clear(&app->store);
     sov_secure_zero(app->pin, sizeof(app->pin));
+    sov_secure_zero(app->pin2, sizeof(app->pin2));
+    sov_secure_zero(app->name, sizeof(app->name));
 
     furi_pubsub_unsubscribe(app->input_events, app->input_sub);
     furi_record_close(RECORD_INPUT_EVENTS);
