@@ -1,19 +1,19 @@
-# Security
+# Sercurity Policy 
 
-**Unaudited hobby software. Do not rely on it for anything you cannot afford to lose or leak.**
+AES (Sercure Object Variable) Is an **Flipper Zero ©** App designed to encrypt `.nfc | .rfid | .ir | .picopass` files into a formart called `.sov (Sercure Object Variable)`
 
-## Protects against
-- Someone reading the SD card on a PC (names, types, contents hidden; only file count and
-  approximate size classes leak).
-- Tampering: every file and the index are AES-GCM authenticated.
+### .sov Format
 
-## Does NOT protect against
-- A stolen Flipper plus a weak PIN. Attempts must run on the device (the key is bound to its
-  enclave key) but nothing stops an attacker trying PINs slowly. Use a long PIN/passphrase.
-- Resetting the fail counter by restoring an SD image. Counters kept on the SD card are not a hard limit.
-- Old flash blocks surviving deletion (wear-leveling). "Secure delete" is best-effort.
-- Plaintext you choose to Export, or plaintext originals you chose not to delete.
-- A compromised firmware, or someone watching you type the PIN (the PIN field is not masked).
+Each file is encrypted With AES-256-GCM which is one of the best encryption methods for these types of files. The file is encrypted like this: `<random>.sov` and only the **Flipper Zero ©** can decode it with the keys in RAM.
 
-## Reporting
-Open a private GitHub security advisory on this repository.
+### What does this protect me from?
+
+It protects users from having their `.nfc | .rfid | .ir | .picopass` files stolen and read. Since those files can hold sensitive information **(e.g. Office Keys, Keypad Keys, Hotel Keys)**
+
+Someone on a PC (Personal Computer) can read those files bytes and memory with tools made from those said files.
+
+## Reporting bugs / vulnerabilities within AES
+
+Create an private repo (repository) and change the code to whatever needs to be fixed. Then make a pull request or an issue on Github © about the issue, what file, and the code that needs to be fixed. Provide the fixed code also with the issue / pull request.
+
+
