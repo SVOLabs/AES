@@ -1,8 +1,0 @@
-ADD_SCENE(aes, menu, Menu)
-ADD_SCENE(aes, unlock, Unlock)
-ADD_SCENE(aes, files, Files)
-ADD_SCENE(aes, item, Item)
-ADD_SCENE(aes, rename, Rename)
-ADD_SCENE(aes, confirm, Confirm)
-ADD_SCENE(aes, import, Import)
-ADD_SCENE(aes, settings, Settings)
