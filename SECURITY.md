@@ -1,6 +1,6 @@
 # Sercurity Policy 
 
-AES (Sercure Object Variable) Is an **Flipper Zero ©** App designed to encrypt `.nfc | .rfid | .ir | .picopass` files into a formart called `.sov (Sercure Object Variable)`
+SOV (Sercure Object Variable) Is an **Flipper Zero ©** App designed to encrypt `.nfc | .rfid | .ir | .picopass` files into a formart called `.sov (Sercure Object Variable)`
 
 ### .sov Format
 
