@@ -12,7 +12,7 @@ It protects users from having their `.nfc | .rfid | .ir | .picopass` files stole
 
 Someone on a PC (Personal Computer) can read those files bytes and memory with tools made from those said files.
 
-## Reporting bugs / vulnerabilities within AES
+## Reporting bugs / vulnerabilities within SOV
 
 Create an private repo (repository) and change the code to whatever needs to be fixed. Then make a pull request or an issue on Github © about the issue, what file, and the code that needs to be fixed. Provide the fixed code also with the issue / pull request.
 
