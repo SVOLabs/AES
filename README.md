@@ -8,7 +8,7 @@ AES (Sercure Object Variable) encrypts `.nfc | .ir | .rfid | .picopass` files on
 On a PC if someone tries to read an **`.sov`** file itll say **SOV1** and random binary data below it. It'll practically be impossible to obtain the original name and data of the card and stuff without the decryption.
 
 > [!CAUTION]
-> Encryption has **NOT** been tested by our QA Tester. Please use with caution. DATA corrupted or permanently encrypted is not on us. You have been warned by ***SVOLabs***
+> Encryption has **NOT** been tested by our QA Tester. Please use with caution. DATA corrupted or permanently encrypted is not on us. You have been warned by ***Azimuth***
 
 # How It Works
 
