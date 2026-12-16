@@ -1,4 +1,4 @@
-# AES (Sercure Object Variable)
+# SOV (Sercure Object Variable)
 
 > [!NOTE]
 > If wanted, back-up data onto a pc with your `.nfc | .ir | .rfid | .picopass` files.
