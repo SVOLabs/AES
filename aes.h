@@ -30,7 +30,6 @@ typedef enum {
     AesPendingDelete,
     AesPendingExport,
     AesPendingDeleteOriginal,
-    AesPendingEmuTemp,   // emulate via stock app using a temp plaintext file
 } AesPending;
 
 typedef struct {
@@ -58,5 +57,3 @@ typedef struct {
 void aes_lock_all(AesApp* app);
 // Popup that returns AesEventPopupDone to the current scene when it times out.
 void aes_show_message(AesApp* app, const char* header, const char* text);
-// Decrypts the selected entry to AES_TMP_DIR, queues the stock app on it, then exits AES.
-bool aes_emulate_via_temp(AesApp* app);

@@ -23,6 +23,7 @@ App(
         "mbedtls",
     ],
 
+    fap_private_libs=[Lib(name="picopass", cincludes=["."])],
     sources=[
         "aes.c",
         "core/*.c",
