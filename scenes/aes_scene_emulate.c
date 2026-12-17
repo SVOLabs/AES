@@ -270,7 +270,7 @@ static bool pico_start(EmuState* e) {
               furi_string_equal_str(s, "Flipper Picopass device");
     size_t limit = 6;
     for(size_t i = 0; ok && i < limit; i++) {
-        char key[12];
+        char key[18];
         snprintf(key, sizeof(key), "Block %u", (unsigned)i);
         ok = flipper_format_read_string(ff, key, s);
         if(!ok) break;
