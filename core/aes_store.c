@@ -123,11 +123,37 @@ static bool is_sov_name(const char* name) {
     return n == AES_ID_LEN + 4 && !strcmp(name + AES_ID_LEN, ".sov");
 }
 
-static void wipe_tmp_cb(const char* name, void* ctx) {
-    UNUSED(ctx);
-    char path[128];
-    snprintf(path, sizeof(path), "%s/%s", AES_TMP_DIR, name);
-    aes_secure_remove(path);
+/* Wipe every AES_DIR/tmp* directory and the files in it. */
+static void wipe_tmp_dirs(void) {
+    Storage* st = furi_record_open(RECORD_STORAGE);
+    for(int pass = 0; pass < 16; pass++) {
+        File* d = storage_file_alloc(st);
+        FileInfo info;
+        char name[64], dir[128] = "";
+        if(storage_dir_open(d, AES_DIR)) {
+            while(storage_dir_read(d, &info, name, sizeof(name))) {
+                if(file_info_is_dir(&info) && strncmp(name, "tmp", 3) == 0) {
+                    snprintf(dir, sizeof(dir), "%s/%s", AES_DIR, name);
+                    break;
+                }
+            }
+        }
+        storage_dir_close(d);
+        storage_file_free(d);
+        if(!dir[0]) break;
+        for(int i = 0; i < 16; i++) {
+            File* f = storage_file_alloc(st);
+            char path[200] = "";
+            if(storage_dir_open(f, dir) && storage_dir_read(f, &info, name, sizeof(name)))
+                snprintf(path, sizeof(path), "%s/%s", dir, name);
+            storage_dir_close(f);
+            storage_file_free(f);
+            if(!path[0]) break;
+            aes_secure_remove(path);
+        }
+        storage_common_remove(st, dir);
+    }
+    furi_record_close(RECORD_STORAGE);
 }
 
 static void has_sov_cb(const char* name, void* ctx) {
@@ -140,7 +166,6 @@ bool aes_store_init(void) {
     Storage* st = furi_record_open(RECORD_STORAGE);
     storage_simply_mkdir(st, EXT_PATH("apps_data"));
     storage_simply_mkdir(st, AES_DIR);
-    storage_simply_mkdir(st, AES_TMP_DIR);
     recover(st, KEY_PATH);
     recover(st, IDX_PATH);
     furi_record_close(RECORD_STORAGE);
@@ -154,8 +179,7 @@ bool aes_store_init(void) {
             free(b);
         }
     }
-    /* anything left over from "emulate via stock app" is wiped on every start */
-    for_each_file(AES_TMP_DIR, wipe_tmp_cb, NULL);
+    wipe_tmp_dirs(); // leftovers from a crash or power loss
     return true;
 }
 
@@ -449,8 +473,13 @@ bool aes_store_export_temp(const uint8_t key[SOV_KEY_LEN], const char* id, char*
     if(!aes_store_get(key, id, &o)) return false;
     bool ok = false;
     if(aes_name_ok(o.name) && o.kind != SovKindNone) {
-        snprintf(path_out, n, "%s/%s%s", AES_TMP_DIR, o.name, o.ext);
-        ok = write_atomic(path_out, o.data, o.data_len);   // wiped on next AES start
+        snprintf(path_out, n, "%s/tmp%08lx", AES_DIR, (unsigned long)furi_hal_random_get());
+        Storage* st = furi_record_open(RECORD_STORAGE);
+        storage_simply_mkdir(st, path_out);
+        furi_record_close(RECORD_STORAGE);
+        size_t used = strlen(path_out);
+        snprintf(path_out + used, n - used, "/%s%s", o.name, o.ext);
+        ok = write_atomic(path_out, o.data, o.data_len);
     }
     sov_object_wipe_free(&o);
     return ok;

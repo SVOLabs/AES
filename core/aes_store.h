@@ -4,7 +4,6 @@
 #include "sov_format.h"
 
 #define AES_DIR         EXT_PATH("apps_data/sov")
-#define AES_TMP_DIR     EXT_PATH("apps_data/sov/tmp")   // plaintext for "emulate via stock app"
 #define AES_ID_LEN      SOV_ID_LEN
 #define AES_MAX_ENTRIES 128
 #define AES_MAX_FILE    32768   // refuse bigger inputs (RAM is tiny)
