@@ -14,6 +14,9 @@
 #include <infrared_transmit.h>
 #include <picopass_listener.h>
 
+/* Present in SDK 1.5.1 implementation, but omitted from its public header. */
+extern Stream* flipper_format_get_raw_stream(FlipperFormat* flipper_format);
+
 /* Read a field from decrypted RFID text without FlipperFormat/Stream. */
 static bool rfid_get_field(
     const uint8_t* text,
@@ -227,7 +230,7 @@ static FlipperFormat* ram_ff(const SovObject* o) {
 }
 
 /* nfc_device_load() needs a path: write, load, wipe immediately. */
-static bool nfc_start(AesApp* app, EmuState* e) {
+static bool aes_nfc_start(AesApp* app, EmuState* e) {
     char path[160];
     if(!aes_store_export_temp(app->session.key, app->sel_id, path, sizeof(path))) return false;
     e->dev = nfc_device_alloc();
@@ -243,7 +246,7 @@ static bool nfc_start(AesApp* app, EmuState* e) {
     /* nfc_listener_alloc() crashes on protocols the firmware can't emulate */
     if(p != NfcProtocolIso14443_3a && p != NfcProtocolIso14443_4a &&
        p != NfcProtocolIso15693_3 && p != NfcProtocolFelica && p != NfcProtocolMfUltralight &&
-       p != NfcProtocolMfClassic && p != NfcProtocolSlix && p != NfcProtocolType4Tag)
+       p != NfcProtocolMfClassic && p != NfcProtocolSlix)
         return false;
     e->nfc = nfc_alloc();
     e->listener = nfc_listener_alloc(e->nfc, p, nfc_device_get_data(e->dev, p));
@@ -358,7 +361,7 @@ void aes_scene_emulate_on_enter(void* ctx) {
     bool ok = false;
     switch(emu->obj.kind) {
     case SovKindRfid: ok = rfid_start(emu); break;
-    case SovKindNfc: ok = nfc_start(app, emu); break;
+    case SovKindNfc: ok = aes_nfc_start(app, emu); break;
     case SovKindPicopass: ok = pico_start(emu); break;
     case SovKindIr: ok = ir_start(app, emu); break;
     default: break;
