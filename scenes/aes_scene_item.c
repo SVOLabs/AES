@@ -26,12 +26,7 @@ bool aes_scene_item_on_event(void* ctx, SceneManagerEvent ev) {
     case ItemEmulate: {
         AesEntry* e = aes_store_find(&app->store, app->sel_id);
         if(!e) return true;
-        if(e->kind == SovKindRfid) {   // fully in RAM, nothing touches the SD card
-            scene_manager_next_scene(app->sm, AesSceneEmulate);
-        } else {                       // NFC / IR / Picopass: temp file + stock app (see docs/EMULATION.md)
-            app->pending = AesPendingEmuTemp;
-            scene_manager_next_scene(app->sm, AesSceneConfirm);
-        }
+        scene_manager_next_scene(app->sm, AesSceneEmulate);
         return true;
     }
     case ItemRename:

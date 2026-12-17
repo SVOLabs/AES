@@ -23,10 +23,7 @@ void aes_scene_confirm_on_enter(void* ctx) {
         dialog_ex_set_header(app->dialog, "Encrypted OK", 64, 8, AlignCenter, AlignCenter);
         dialog_ex_set_text(app->dialog, "Wipe + delete the\nplaintext original?", 64, 32, AlignCenter, AlignCenter);
         break;
-    case AesPendingEmuTemp:
-        dialog_ex_set_header(app->dialog, "Needs temp file", 64, 8, AlignCenter, AlignCenter);
-        dialog_ex_set_text(app->dialog, "Plaintext sits on the SD\nuntil AES opens again.", 64, 32, AlignCenter, AlignCenter);
-        break;
+
     default:
         break;
     }
@@ -76,12 +73,6 @@ bool aes_scene_confirm_on_event(void* ctx, SceneManagerEvent ev) {
             aes_secure_remove(furi_string_get_cstr(app->import_path));
             furi_string_reset(app->import_path);
             scene_manager_search_and_switch_to_previous_scene(app->sm, AesSceneMenu);
-            return true;
-        case AesPendingEmuTemp:
-            if(!aes_emulate_via_temp(app)) {   // on success the app is exiting
-                msg_shown = true;
-                aes_show_message(app, "Could not start", NULL);
-            }
             return true;
         default:
             break;
