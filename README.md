@@ -1,14 +1,41 @@
-# SOV (Sercure Object Variable)
+<div align="center">
+<pre>
+,adPPYba,   ,adPPYba,   8b       d8
+I8[    ""  a8"     "8a  `8b     d8'
+ `"Y8ba,   8b       d8   `8b   d8'
+aa    ]8I  "8a,   ,a8"    `8b,d8'
+`"YbbdP"'   `"YbbdP"'       "8"
+</pre>
+</div>
 
-> [!NOTE]
-> If wanted, back-up data onto a pc with your `.nfc | .ir | .rfid | .picopass` files.
+<p align="center">
+  <a href="https://github.com/azimuthinc/sov/actions/workflows/build.yml">
+    <img src="https://github.com/azimuthinc/sov/actions/workflows/build.yml/badge.svg" alt="Build">
+  </a>
+  <img src="https://img.shields.io/badge/ISO%20Version%20-1.5.1-blue?logo=" alt="ISO Version : 1.5.1">
+  <img src="https://img.shields.io/badge/Claude-D97757?logo=claude&logoColor=fff" alt="Claude">
+  <img src="https://custom-icon-badges.demolab.com/badge/ChatGPT-74aa9c?logo=openai&logoColor=white" alt="ChatGPT">
+  <a href="https://github.com/azimuthalLLC/sov/releases/tag/AzimuthDEV">
+    <img src="https://img.shields.io/badge/Releases-Version%3A%200.1-brightgreen?logo=Github" alt="Releases: Version: 0.1">
+  </a>
+</p>
 
-AES (Sercure Object Variable) encrypts `.nfc | .ir | .rfid | .picopass` files on a **Flipper Zero**. The files that were encrypted are made into `.sov` files encrypted with AES-256-GCM which is very secure.
 
-On a PC if someone tries to read an **`.sov`** file itll say **SOV1** and random binary data below it. It'll practically be impossible to obtain the original name and data of the card and stuff without the decryption.
+**sov (Sercure Object Variable)** is an Format for the **Flipper Zero** that encrypts `.nfc | .rfid | .ir | .picopass` files using AES-256-GCM and a session key that is stored in RAM
 
-> [!CAUTION]
-> Encryption has **NOT** been tested by our QA Tester. Please use with caution. DATA corrupted or permanently encrypted is not on us. You have been warned by ***Azimuth***
+This protects you from a person having your Micro-SD card and reading the RAW data of it. Because the Flipper Zero isnt encrypted all the data is readable. `.sov` Protects your important files `.nfc | .rfid | .ir | .picopass` from being copied and read.
+
+On a PC if a user tries to open the `.sov` it will look like this in notepad:
+
+<div align="center">
+<pre>
+SOV1
+
+00 00 00 00 00
+00 00 00 00 00
+00 00 00 00 00
+</pre>
+</div>
 
 # How It Works
 
