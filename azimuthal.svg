@@ -1,0 +1,15 @@
+<svg width="360" height="115" viewBox="0 0 360 115" xmlns="http://w3.org">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff5f6d" />
+      <stop offset="100%" stop-color="#ffc371" />
+    </linearGradient>
+  </defs>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="bold" fill="url(#grad)" xml:space="preserve">
+    <tspan x="50%" y="25" text-anchor="middle">,adPPYba,   ,adPPYba,   8b       d8</tspan>
+    <tspan x="50%" y="43" text-anchor="middle">I8[    ""  a8"     "8a  `8b     d8'</tspan>
+    <tspan x="50%" y="61" text-anchor="middle"> `"Y8ba,   8b       d8   `8b   d8'</tspan>
+    <tspan x="50%" y="79" text-anchor="middle">aa    ]8I  "8a,   ,a8"    `8b,d8'</tspan>
+    <tspan x="50%" y="97" text-anchor="middle">`"YbbdP"'   `"YbbdP"'       "8"</tspan>
+  </text>
+</svg>
