@@ -52,7 +52,7 @@ Data lives in `/ext/apps_data/sov/`. Format: [docs/FORMAT.md](docs/FORMAT.md).
 ## Build
 ```
 pip install ufbt
-ufbt            # builds dist/sov.fap
-ufbt launch     # builds + runs on a connected Flipper
+ufbt            
+ufbt launch    
 ```
 Crypto calls marked `[HAL]` in `lib/sov_crypto.c` may need small edits for your firmware.
